@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물리학 시뮬레이션 실험실</title>
+<meta name="description" content="2022 개정 교육과정 「물리학」 내용을 교과서의 식으로 계산한 물리 시뮬레이션">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@noonnu/cookie-run-regular@0.1.0/index.css">
+<style>
+:root{--bg:#fff;--ink:#222;--mute:#666;--line:#ddd;--panel:#f5f5f5;--acc:#2f6fcf;--cv:#1f2328}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "CookieRun-Regular",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1,h2,h3{margin:0;line-height:1.25;font-weight:400}
+b,strong,.row output,#read b{font-weight:400}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:20px 0 24px;border-bottom:1px solid var(--line)}
+header h1{font-size:26px}
+header p{margin:6px 0 16px;color:var(--mute);max-width:70ch}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:7px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer;border-radius:4px}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+#cv{display:block;width:100%;height:clamp(300px,58vh,540px);background:var(--cv);border-radius:4px}
+.side{display:flex;flex-direction:column;gap:12px}
+.ctl{display:none;flex-direction:column;gap:8px}
+.ctl.on{display:flex}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row output{font-weight:600}
+input[type=range]{width:100%;margin:4px 0 0}
+select{width:100%;margin-top:4px;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px;background:#fff;color:var(--ink)}
+.btns{display:flex;gap:6px}
+.btns button,.logbtns button{padding:8px 12px;border:1px solid #bbb;background:#fff;color:var(--ink);font:inherit;cursor:pointer;border-radius:4px}
+.btns button{flex:1}
+#pp,#lg_add{background:var(--acc);border-color:var(--acc);color:#fff}
+#read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+#read div{font-size:12.5px;color:var(--mute);line-height:1.35}
+#read b{display:block;margin-top:2px;font-size:16px;color:var(--ink)}
+.logbox{margin-top:16px;border:1px solid var(--line);border-radius:4px;padding:12px}
+.loghead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.loghead h2{font-size:16px}
+.logbtns{display:flex;flex-wrap:wrap;gap:6px}
+#lg_hint{margin:6px 0 8px;font-size:13px;color:var(--mute)}
+.tw{overflow-x:auto}
+#lg_t{border-collapse:collapse;font-size:13px}
+#lg_t th,#lg_t td{padding:5px 10px;border:1px solid var(--line);white-space:nowrap;text-align:left}
+#lg_t th{background:var(--panel)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+main section{padding:28px 0 48px}
+.unit{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.info h2{font-size:22px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.txt h3{font-size:17px;margin:20px 0 6px}.txt h3:first-child{margin-top:0}
+.txt p{margin:0 0 10px;max-width:70ch}
+aside{display:flex;flex-direction:column;gap:14px}
+.box{border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.box h3{font-size:16px;margin-bottom:8px}
+.eqn span{display:block;font-size:12.5px;color:var(--mute);margin-top:6px}
+.eq{font-size:17px;padding:2px 0 6px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>물리학 시뮬레이션 실험실</h1>
+  <p>2022 개정 교육과정 「물리학」에서 다루는 운동과 현상을 교과서의 식으로 계산하여 나타낸 시뮬레이션이다. 외부 물리 엔진 없이 교과서의 식을 코드로 옮겨 계산하였으며, 오른쪽 조절판에서 값을 바꾸면 처음부터 다시 계산한다.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="시뮬레이션 고르기"></nav>
+  <div class="lab">
+   <canvas id="cv" aria-label="시뮬레이션 화면"></canvas>
+   <div class="side">
+    <div id="ctls"></div>
+    <div class="btns"><button id="pp" type="button">일시정지</button><button id="rs" type="button" class="alt">처음부터</button></div>
+    <div id="read"></div>
+   </div>
+  </div>
+  <div class="logbox">
+   <div class="loghead"><h2>측정값 기록</h2><div class="logbtns"><button type="button" id="lg_add">이 결과 기록</button><button type="button" id="lg_copy" class="alt">표 복사</button><button type="button" id="lg_csv" class="alt">CSV 파일로 저장</button><button type="button" id="lg_clr" class="alt">지우기</button></div></div>
+   <p id="lg_hint"></p>
+   <div class="tw"><table id="lg_t"></table></div>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="info"><div class="wrap" id="info"></div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const g=9.8,PI=Math.PI;
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0;
+let dirty=true;
+const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.max(1,Math.round(W*d));cv.height=Math.max(1,Math.round(H*d));ctx.setTransform(d,0,0,d,0,0);dirty=true};
+const C={grid:'rgba(255,255,255,.1)',txt:'rgba(255,255,255,.75)',lime:'#f0f0f0',coral:'#ff7b5c',mint:'#5cc8b0',amber:'#f2c14e',elec:'#7aa7ff',light:'#fff1a6',chem:'#c9a6ff',nuc:'#ff9fc9',dim:'rgba(255,255,255,.3)'};
+const fmt=(x,n=1)=>Number.isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:n,maximumFractionDigits:n}):'–';
+const V=id=>{const e=$(id);return e.tagName==='SELECT'?e.value:+e.value};
+const nice=x=>{const p=10**Math.floor(Math.log10(x)),m=x/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+const tk=x=>String(+x.toPrecision(6));
+const font=(s,w)=>ctx.font=`${w||500} ${s}px "CookieRun-Regular",-apple-system,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+const text=(t,x,y,c,al)=>{ctx.fillStyle=c||C.txt;ctx.textAlign=al||'left';ctx.fillText(t,x,y)};
+const line=(pts,c,w,dash)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=c;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])};
+const dot=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=c;ctx.fill()};
+const arrow=(x1,y1,x2,y2,c)=>{const L=Math.hypot(x2-x1,y2-y1);if(L<3)return;line([[x1,y1],[x2,y2]],c,2.5);const a=Math.atan2(y2-y1,x2-x1);line([[x2-9*Math.cos(a-.45),y2-9*Math.sin(a-.45)],[x2,y2],[x2-9*Math.cos(a+.45),y2-9*Math.sin(a+.45)]],c,2.5)};
+
+// 한 단계 계산 (상태 s의 변화율 f를 이용)
+const add=(s,k,h)=>s.map((x,i)=>x+h*k[i]);
+function step(f,s,dt){const k1=f(s),k2=f(add(s,k1,dt/2)),k3=f(add(s,k2,dt/2)),k4=f(add(s,k3,dt));return s.map((x,i)=>x+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+
+/* ---------- 1. 포물선 운동 ---------- */
+const P={
+ reset(){const v=V('p_v'),a=V('p_a')*PI/180,dt=0.002,f=q=>[q[2],q[3],0,-g];let s=[0,0,v*Math.cos(a),v*Math.sin(a)],t=0,ymax=0;
+  this.th={R:v*v*Math.sin(2*a)/g};
+  const pts=[[0,0,0,s[2],s[3]]];let land=null;
+  while(t<60){const p=s;s=step(f,s,dt);t+=dt;
+   if(s[1]<0){const r=p[1]/(p[1]-s[1]);land={x:p[0]+(s[0]-p[0])*r,t:t-dt+dt*r};pts.push([land.x,0,land.t,s[2],p[3]+(s[3]-p[3])*r]);break}
+   if(s[1]>ymax)ymax=s[1];pts.push([s[0],s[1],t,s[2],s[3]])}
+  Object.assign(this,{pts,land,ymax,t:0,cur:pts[0]})},
+ frame(dt){this.t+=dt;if(this.t>this.land.t+1.4)this.t=0},
+ draw(){const l=46,b=30,tp=18,r=16,{pts,land,ymax}=this;
+  const gh=(logs.projectile||[]).filter(r=>r.ghost),XM=Math.max(land.x,...gh.map(r=>r.ghost.x)),YM=Math.max(ymax,...gh.map(r=>r.ghost.y)),xm=XM*1.08,ym=Math.max(YM*1.3,XM*0.15),sc=Math.min((W-l-r)/xm,(H-tp-b)/ym);
+  const X=x=>l+x*sc,Y=y=>H-b-y*sc,st=nice(Math.max(xm,ym)/6);font(12);
+  for(let k=0;X(k*st)<=W-r;k++){line([[X(k*st),tp],[X(k*st),H-b]],C.grid,1);text(tk(k*st)+' m',X(k*st),H-b+18,C.txt,'center')}
+  for(let k=1;Y(k*st)>=tp;k++){line([[l,Y(k*st)],[W-r,Y(k*st)]],C.grid,1);text(tk(k*st)+' m',l-6,Y(k*st)+4,C.txt,'right')}
+  line([[l,H-b],[W-r,H-b]],C.lime,2);
+  gh.forEach(r=>{const c=GC[(r.n-1)%GC.length],a=r.ghost.p.reduce((a,b)=>b[1]>a[1]?b:a);line(r.ghost.p.map(p=>[X(p[0]),Y(p[1])]),c,2);font(12,600);text(String(r.n),X(a[0]),Y(a[1])-8,c,'center')});
+  line(pts.map(p=>[X(p[0]),Y(p[1])]),'rgba(255,255,255,.18)',2,[5,6]);
+  let i=0;while(i<pts.length-1&&pts[i+1][2]<=this.t)i++;
+  line(pts.slice(0,i+1).map(p=>[X(p[0]),Y(p[1])]),C.lime,2.5);
+  const c=this.cur=pts[i],bx=X(c[0]),by=Y(Math.max(0,c[1])),k=26/Math.max(Math.abs(pts[0][3]),Math.abs(pts[0][4]),1)*1.6;
+  arrow(bx,by,bx+c[3]*k,by,C.mint);arrow(bx,by,bx,by-c[4]*k,C.coral);
+  dot(bx,by,7,C.lime);
+  font(13);line([[W-r-150,tp+8],[W-r-124,tp+8]],C.mint,2.5);text('수평 방향 속도 vₓ',W-r-118,tp+12);
+  line([[W-r-150,tp+28],[W-r-124,tp+28]],C.coral,2.5);text('연직 방향 속도 v_y',W-r-118,tp+32)},
+ ghost(){return{p:this.pts.filter((_,i)=>i%4===0||i===this.pts.length-1).map(q=>[q[0],q[1]]),x:this.land.x,y:this.ymax}},
+ read(){const c=this.cur||this.pts[0],th=this.th;return[['수평 도달 거리',fmt(this.land.x,2)+' m'],['공식으로 구한 거리 (v₀²sin2θ/g)',fmt(th.R,2)+' m'],['최고점 높이',fmt(this.ymax,2)+' m'],['비행 시간',fmt(this.land.t,2)+' s'],['경과 시간',fmt(c[2],2)+' s'],['수평 방향 속도 vₓ',fmt(c[3],2)+' m/s'],['연직 방향 속도 v_y',fmt(c[4],2)+' m/s']]}
+};
+
+/* ---------- 2. 운동량과 충격량 ---------- */
+const Cn={
+ reset(auto){if(auto&&this.c0!==null){this.lastG=this.ghost();this.lastR=this.read()}else if(!auto){this.lastG=null;this.lastR=null}Object.assign(this,{xA:1.0,xB:2.6,vA:V('c_v1'),vB:V('c_v2'),mA:V('c_m1'),mB:V('c_m2'),k:V('c_k'),d:V('c_d'),t:0,F:[],J:0,c0:null,c1:null,contact:false,Fmax:0,lastRec:-1,hold:0,done:false});
+  this.ff=1;this.pB0=this.mB*this.vB;this.p0=this.mA*this.vA+this.pB0;this.E0=.5*this.mA*this.vA**2+.5*this.mB*this.vB**2},
+ frame(dt){if(this.done){this.hold+=dt;if(this.hold>1.3)this.reset(true);return}
+  const gap0=(this.xB-this.xA)-0.3,near=this.contact||gap0<0.03,vr=Math.abs(this.vA-this.vB);this.ff=near?1:Math.min(12,Math.max(1,0.7/Math.max(vr,0.05)));
+  let T=dt*(near?+V('c_s'):Math.max(+V('c_s'),this.ff));
+  while(T>1e-12){const gp=(this.xB-this.xA)-0.3,hh=Math.min(this.contact||gp<0.02?2e-5:1e-3,T);T-=hh;
+   const ov=0.3-(this.xB-this.xA);let F=0;if(ov>0)F=Math.max(0,this.k*ov+this.d*(this.vA-this.vB));
+   if(F>0){if(!this.contact){this.contact=true;if(this.c0===null)this.c0=this.t}}else if(this.contact){this.contact=false;this.c1=this.t;this.F.push([this.t,0])}
+   if(this.contact&&this.t-this.lastRec>=1e-4){this.F.push([this.t,F]);this.lastRec=this.t}
+   if(F>this.Fmax)this.Fmax=F;
+   this.vA-=F/this.mA*hh;this.vB+=F/this.mB*hh;this.xA+=this.vA*hh;this.xB+=this.vB*hh;this.J+=F*hh;this.t+=hh}
+  const out=(this.xA>4.7&&this.xB>4.7)||(this.xA<-0.7&&this.xB<-0.7)||(this.xA<-0.7&&this.xB>4.7);
+  const appr=this.c0===null&&this.vA>this.vB+1e-9;
+  if(out||(this.c0===null&&!appr&&this.t>3)||this.t>60||(this.c1!==null&&this.t-this.c1>2.5))this.done=true},
+ draw(){const L=40,R=20,sc=(W-L-R)/4.2,X=x=>L+(x+0.1)*sc,ty=H*.36,bh=Math.min(56,H*.13);font(12);
+  line([[L,ty],[W-R,ty]],C.lime,2);for(let k=0;k<=4;k++){line([[X(k),ty],[X(k),ty+6]],C.lime,1.5);text(k+' m',X(k),ty+20,C.txt,'center')}
+  const ov=Math.max(0,0.3-(this.xB-this.xA)),tip=Math.min(this.xA+0.15,this.xB-0.15),s0=this.xA+0.07;
+  const hA=bh*(0.55+0.45*this.mA/5),hB=bh*(0.55+0.45*this.mB/5),hs=Math.min(hA,hB);ctx.fillStyle=C.lime;ctx.fillRect(X(this.xA-0.15),ty-hA,0.22*sc,hA);
+  const zs=[],nz=8;for(let i=0;i<=nz;i++){const x=s0+(Math.max(tip,s0+0.005)-s0)*i/nz;zs.push([X(x),ty-hs/2+(i%2?-hs*.28:hs*.28)*(i&&i<nz?1:0)])}line(zs,C.lime,2);
+  ctx.fillStyle=C.coral;ctx.fillRect(X(this.xB-0.15),ty-hB,0.3*sc,hB);
+  font(14,700);text('A',X(this.xA-0.04),ty-hA/2+5,'#222','center');text('B',X(this.xB),ty-hB/2+5,'#1b0f0c','center');font(12,600);text(fmt(this.mA,1)+' kg',X(this.xA-0.04),ty+36,C.lime,'center');text(fmt(this.mB,1)+' kg',X(this.xB),ty+36,C.coral,'center');
+  const arr=(x,v,c)=>{const y=ty-bh-16,x2=x+v*sc*0.3;line([[x,y],[x2,y]],c,2.5);if(Math.abs(v)>0.02){const s=Math.sign(v);line([[x2-8*s,y-5],[x2,y],[x2-8*s,y+5]],c,2.5)}font(12);text(fmt(v,2)+' m/s',x,y-8,c,'center')};
+  arr(X(this.xA),this.vA,C.lime);arr(X(this.xB),this.vB,C.coral);
+  if(ov>0){font(12);text('범퍼 압축 '+fmt(ov*100,1)+' cm',X((this.xA+this.xB)/2),ty+56,C.coral,'center')}
+  font(12);text(this.contact?'충돌 중: '+({'1':'실제 속도','0.25':'1/4 느리게','0.05':'1/20 느리게'}[V('c_s')]||''):(this.ff||1)>1.05?'다가오는 동안 빨리 감기 ×'+fmt(this.ff,1):'',L,18,C.txt);
+  const gl=58,gr=W-18,gt=H*.55,gb=H-30;line([[gl,gt],[gl,gb],[gr,gb]],C.dim,1.5);font(12);
+  text('힘 F (N)',gl,gt-8);text('시간 (ms)',gr,gt-8,C.txt,'right');
+  const gh=(logs.collision||[]).filter(r=>r.ghost),has=this.F.length>0;
+  if(!has&&!gh.length){font(14);text(V('c_v1')>V('c_v2')?'충돌이 일어나면 힘-시간 그래프가 표시된다':'A의 속도가 B보다 커야 충돌이 일어난다',(gl+gr)/2,(gt+gb)/2,C.txt,'center');return}
+  const t0=has?this.c0:0,dc=has?Math.max((this.c1??this.t)-this.c0,1e-4):1e-4,D=Math.max(dc,...gh.map(r=>r.ghost.d)),fm=Math.max(has?this.Fmax:0,...gh.map(r=>r.ghost.fm))*1.15,GX=t=>gl+t/D*(gr-gl-10),GY=f=>gb-f/fm*(gb-gt-8);
+  gh.forEach(r=>{const c=GC[(r.n-1)%GC.length],pk=r.ghost.F.reduce((a,b)=>b[1]>a[1]?b:a,[0,0]);line(r.ghost.F.map(p=>[GX(p[0]),GY(p[1])]),c,2);font(12,600);text(String(r.n),GX(pk[0]),GY(pk[1])-6,c,'center')});
+  font(12);text(fmt(D*1000,1),GX(D),gb+20,C.txt,'center');text('0',gl,gb+20,C.txt,'center');
+  if(!has){font(13);text('지금 실험의 그래프는 충돌이 일어나면 표시된다',(gl+gr)/2,gt+12,C.txt,'center');return}
+  ctx.beginPath();ctx.moveTo(GX(0),gb);this.F.forEach(p=>ctx.lineTo(GX(p[0]-t0),GY(p[1])));ctx.lineTo(GX(this.F[this.F.length-1][0]-t0),gb);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.22)';ctx.fill();
+  line(this.F.map(p=>[GX(p[0]-t0),GY(p[1])]),C.lime,2.5);
+  text(fmt(this.Fmax,0)+' N',gl+6,GY(this.Fmax)-6,C.lime);
+  font(13);text('색칠한 넓이 = 충격량 '+fmt(this.J,3)+' N·s',(gl+gr)/2,gt+12,C.lime,'center')},
+ ghost(){if(this.c0===null)return this.lastG||null;return{F:this.F.filter((_,i)=>i%2===0).map(p=>[p[0]-this.c0,p[1]]),d:Math.max((this.c1??this.t)-this.c0,1e-4),fm:this.Fmax}},
+ recRead(){return this.c0===null&&this.lastR?this.lastR:this.read()},
+ read(){const pA=this.mA*this.vA,pB=this.mB*this.vB,E=.5*this.mA*this.vA**2+.5*this.mB*this.vB**2,dur=this.c0===null?NaN:((this.c1??this.t)-this.c0)*1000;
+  return[['충돌 시간',fmt(dur,1)+' ms'],['최대 힘',fmt(this.Fmax,0)+' N'],['B가 받은 충격량 (넓이)',fmt(this.J,3)+' N·s'],['A가 받은 충격량 (작용 반작용)',fmt(-this.J,3)+' N·s'],['B의 운동량 변화',fmt(pB-this.pB0,3)+' kg·m/s'],['운동량의 합 (전 → 지금)',fmt(this.p0,2)+' → '+fmt(pA+pB,2)],['운동 에너지의 합 (전 → 지금)',fmt(this.E0,2)+' → '+fmt(E,2)+' J']]}
+};
+
+/* ---------- 3. 에너지 보존 ---------- */
+const EX={
+ coaster:{q0:[-9.5,0],h:x=>0.002*x**4-0.15*x*x+4,dh:x=>0.008*x**3-0.3*x,ddh:x=>0.024*x*x-0.3,
+  f(q,b){const d=this.dh(q[0]),dd=this.ddh(q[0]);return[q[1],-(g*d+d*dd*q[1]**2)/(1+d*d)-b*q[1]]},
+  vt(q){return Math.abs(q[1])*Math.sqrt(1+this.dh(q[0])**2)},U(q,m){return m*g*this.h(q[0])},hgt(q){return this.h(q[0])}},
+ pend:{L:2,q0:[PI/3,0],f(q,b){return[q[1],-g/this.L*Math.sin(q[0])-b*q[1]]},vt(q){return Math.abs(this.L*q[1])},U(q,m){return m*g*this.L*(1-Math.cos(q[0]))},hgt(q){return this.L*(1-Math.cos(q[0]))}},
+ drop:{q0:[5,0],f(q,b){return[q[1],-g-b*q[1]]},vt(q){return Math.abs(q[1])},U(q,m){return m*g*q[0]},hgt(q){return q[0]}},
+ spring:{k:40,q0:[0.5,0],f(q,b,m){return[q[1],-this.k/m*q[0]-b*q[1]]},vt(q){return Math.abs(q[1])},U(q,m){return .5*this.k*q[0]**2},hgt(q){return Math.abs(q[0])}}
+};
+const CH={
+ hydro:{d:'댐에 모인 물이 떨어지며 터빈과 발전기를 돌리고, 만든 전기로 LED 전등을 켠다.',st:[['중력 퍼텐셜 에너지','댐에 모인 물','coral'],['운동 에너지','떨어지는 물과 터빈','mint'],['전기 에너지','발전기','elec'],['빛에너지','LED 전등','light']],eff:[0.95,0.9,0.4]},
+ nuclear:{d:'핵분열에서 줄어든 질량만큼 에너지가 나오고(E = mc²), 그 열로 만든 수증기가 터빈을 돌린다.',st:[['핵에너지','우라늄의 핵분열','nuc'],['열에너지','원자로의 물과 수증기','amber'],['운동 에너지','수증기와 터빈','mint'],['전기 에너지','발전기','elec']],eff:[1,0.36,0.95]},
+ solar:{d:'태양 전지가 햇빛을 전기로 바꾸고, 그 전기로 LED 전등을 켠다.',st:[['빛에너지','햇빛','light'],['전기 에너지','태양 전지','elec'],['빛에너지','LED 전등','light']],eff:[0.2,0.4]},
+ ev:{d:'배터리의 화학 에너지가 전기 에너지로, 모터에서 운동 에너지로 바뀐다. 달리는 동안 마찰과 공기 저항으로 운동 에너지도 결국 열이 된다.',st:[['화학 에너지','배터리','chem'],['전기 에너지','전선과 인버터','elec'],['운동 에너지','모터와 바퀴','mint']],eff:[0.95,0.9]}
+};
+const kJ=x=>fmt(x/1000,1)+' kJ';
+const wrapT=(s,w)=>{const out=[];let cur='';for(const wd of s.split(' ')){const t=cur?cur+' '+wd:wd;if(cur&&(ctx.measureText(t)||{width:t.length*7}).width>w){out.push(cur);cur=wd}else cur=t}out.push(cur);return out};
+const E={
+ reset(){this.x=V('e_x');this.ch=CH[this.x];['e_m','e_b'].forEach(id=>{const r=$(id+'_r');if(r&&r.style)r.style.display=this.ch?'none':''});this.t=0;if(this.ch){const f=[1];this.ch.eff.forEach(e=>f.push(f[f.length-1]*e));this.f=f;return}this.X=EX[this.x];this.m=V('e_m');this.b=V('e_b');this.s=[...this.X.q0,0];this.t=0;this.acc=0;this.E0=this.X.U(this.s,this.m);this.hist=[[0,0,1,0]]},
+ K(){return .5*this.m*this.X.vt(this.s)**2},U(){return this.X.U(this.s,this.m)},
+ frame(dt){if(this.ch){this.t+=dt;if(this.t>60)this.t=0;return}this.acc+=dt;const h=0.001,X=this.X,m=this.m,b=this.b,f=q=>[...X.f(q,b,m),m*b*X.vt(q)**2];
+  while(this.acc>=h){this.s=step(f,this.s,h);if(this.x==='drop'&&this.s[0]<0){const y=-this.s[0];this.s[0]=y;this.s[1]=Math.sqrt(Math.max(0,this.s[1]**2-4*g*y))}this.t+=h;this.acc-=h}
+  if(this.t-this.hist[this.hist.length-1][0]>=0.04){this.hist.push([this.t,this.K()/this.E0,this.U()/this.E0,this.s[2]/this.E0]);if(this.hist.length>600)this.hist.shift()}},
+ draw(){if(this.ch)return this.drawCh();const wide=W>=640,pr=wide?{x:0,y:0,w:W*.46,h:H}:{x:0,y:0,w:W,h:H*.5},gq=wide?{x:W*.46,y:0,w:W*.54,h:H}:{x:0,y:H*.5,w:W,h:H*.5};
+  const s=this.s,X=this.X,x=this.x;font(12);
+  if(x==='pend'){const rod=Math.min(pr.h*.6,pr.w*.42),cx=pr.x+pr.w/2,py=pr.y+pr.h*.2,th0=X.q0[0];
+   line([[cx-rod-10,py+rod],[cx+rod+10,py+rod]],C.dim,1,[4,5]);line([[cx-rod-10,py+rod*Math.cos(th0)],[cx+rod+10,py+rod*Math.cos(th0)]],C.dim,1,[2,6]);
+   text('기준면',cx+rod+10,py+rod-5,C.txt,'right');text('처음 높이',cx+rod+10,py+rod*Math.cos(th0)-5,C.txt,'right');
+   line([[cx-26,py],[cx+26,py]],C.lime,3);const bx=cx+rod*Math.sin(s[0]),by=py+rod*Math.cos(s[0]);line([[cx,py],[bx,by]],C.lime,2.5);dot(bx,by,11,C.coral);dot(cx,py,4,C.lime)}
+  else if(x==='spring'){const fy=pr.y+pr.h*.6,wx=pr.x+18,cx=pr.x+pr.w*.56,sc=pr.w*.56,bxL=cx+s[0]*sc-22;
+   line([[wx,fy],[pr.x+pr.w-12,fy]],C.lime,2);line([[wx,fy],[wx,fy-90]],C.lime,3);line([[cx,fy-80],[cx,fy+14]],C.dim,1,[4,5]);text('평형 위치',cx,fy+30,C.txt,'center');
+   const zs=[],n=14;for(let i=0;i<=n;i++){zs.push([wx+(bxL-wx)*i/n,fy-20+(i&&i<n?(i%2?-12:12):0)])}line(zs,C.lime,2);
+   ctx.fillStyle=C.coral;ctx.fillRect(bxL,fy-40,44,40);text('x = '+fmt(s[0],2)+' m',bxL+22,fy-50,C.txt,'center')}
+  else if(x==='drop'){const gy=pr.y+pr.h-34,sc=(pr.h-90)/5.3,ax=pr.x+44;line([[pr.x+20,gy],[pr.x+pr.w-14,gy]],C.lime,2);
+   for(let k=0;k<=5;k++){line([[ax-5,gy-k*sc],[ax,gy-k*sc]],C.lime,1.5);text(k+' m',ax-8,gy-k*sc+4,C.txt,'right')}line([[ax,gy],[ax,gy-5*sc]],C.dim,1);
+   line([[ax,gy-5*sc],[pr.x+pr.w-14,gy-5*sc]],C.dim,1,[2,6]);text('처음 높이',pr.x+pr.w-14,gy-5*sc-5,C.txt,'right');dot(pr.x+pr.w*.58,gy-s[0]*sc-10,10,C.coral)}
+  else{const sc=Math.min((pr.w-30)/20,(pr.h-70)/9.5),cx=pr.x+pr.w/2,gy=pr.y+pr.h-30,P=u=>[cx+u*sc,gy-X.h(u)*sc],pts=[];for(let u=-10;u<=10.001;u+=0.1)pts.push(P(u));
+   line([[pr.x+10,gy],[pr.x+pr.w-10,gy]],C.dim,1.5);line(pts,C.lime,3);const h0=X.h(X.q0[0]);line([[pr.x+10,gy-h0*sc],[pr.x+pr.w-10,gy-h0*sc]],C.dim,1,[2,6]);text('처음 높이',pr.x+pr.w-10,gy-h0*sc-5,C.txt,'right');
+   const [px,py]=P(s[0]);dot(px,py-8,8,C.coral)}
+  const K=this.K(),U=this.U(),Q=s[2],S=this.E0*1.05,bl=gq.x+100,br=gq.x+gq.w-18;
+  [['운동 에너지',K,C.mint],[x==='spring'?'탄성 퍼텐셜':'중력 퍼텐셜',U,C.coral],['열에너지',Q,C.amber],['전체 에너지',K+U+Q,C.lime]].forEach(([n,v,c],i)=>{const y=gq.y+18+i*21;font(12);text(n,gq.x+12,y+10);ctx.fillStyle=c;ctx.fillRect(bl,y,Math.max(0,(br-bl)*Math.min(1,v/S)),12)});
+  const cl=gq.x+44,cr=gq.x+gq.w-16,ct=gq.y+122,cb=gq.y+gq.h-26;if(cb-ct<40)return;
+  const span=12,tmax=Math.max(span,this.t),tmin=tmax-span,hs=this.hist.filter(p=>p[0]>=tmin),GX=t=>cl+(t-tmin)/span*(cr-cl),GY=v=>cb-v/1.1*(cb-ct);
+  line([[cl,ct],[cl,cb],[cr,cb]],C.dim,1.5);font(12);text('처음 에너지에 대한 비율',cl,ct-8);text('시간 (s)',cr,cb+18,C.txt,'right');text('1',cl-6,GY(1)+4,C.txt,'right');text('0',cl-6,cb,C.txt,'right');
+  line([[cl,GY(1)],[cr,GY(1)]],C.grid,1);
+  if(hs.length>1){line(hs.map(p=>[GX(p[0]),GY(p[1])]),C.mint,2);line(hs.map(p=>[GX(p[0]),GY(p[2])]),C.coral,2);line(hs.map(p=>[GX(p[0]),GY(p[3])]),C.amber,2);line(hs.map(p=>[GX(p[0]),GY(p[1]+p[2]+p[3])]),C.lime,2.5)}},
+ drawCh(){const ch=this.ch,st=ch.st,n=st.length,f=this.f,m=16,colW=(W-2*m)/n,nar=colW<110,bw=Math.min(150,colW-(nar?12:26)),fs=nar?10.5:12,yc=H*.36,Tm=Math.min(H*.2,90),hy=H*.8,t=this.t,col=k=>C[k];
+  font(13,600);text(wrapT(ch.d,W-32)[0],16,22,C.lime);const dl=wrapT(ch.d,W-32);if(dl[1]){text(dl.slice(1).join(' '),16,40,C.lime)}
+  const bx=i=>m+colW*i+(colW-bw)/2;
+  // 열에너지 모으는 곳
+  ctx.fillStyle='rgba(242,193,78,.16)';ctx.fillRect(m,hy,W-2*m,Math.min(44,H-hy-8));font(12,600);
+  const lost=1-f[n-1];text('열에너지 (주변으로 흩어짐) '+fmt(lost*100,0)+' %',W/2,hy+Math.min(44,H-hy-8)/2+5,C.amber,'center');
+  for(let i=0;i<n;i++){const x=bx(i),th=Math.max(4,Tm*f[i]),c=col(st[i][2]);
+   if(i<n-1){const x1=x+bw,x2=bx(i+1),tn=Math.max(3,Tm*f[i+1]);ctx.fillStyle=c;ctx.globalAlpha=.55;ctx.fillRect(x1,yc-tn/2,x2-x1,tn);ctx.globalAlpha=1;
+    for(let j=0;j<Math.ceil(tn/10)+1;j++){const u=((t*0.6+j*0.37)%1),yy=yc-tn/2+((j*7.3)%tn);dot(x1+u*(x2-x1),yy,2.2,'#fff')}
+    const loss=f[i]-f[i+1];if(loss>0.004){const lw=Math.max(3,Tm*loss),lx=(x1+x2)/2-lw/2;ctx.fillStyle=C.amber;ctx.globalAlpha=.55;ctx.fillRect(lx,yc+tn/2,lw,hy-(yc+tn/2));ctx.globalAlpha=1;
+     for(let j=0;j<3;j++){const u=((t*0.6+j/3)%1);dot(lx+lw/2,yc+tn/2+u*(hy-yc-tn/2),2.2,'#fff')}
+     font(11);text(fmt(loss*100,0)+' %',lx+lw+4,(yc+hy)/2,C.amber)}}
+   font(fs,600);const ln=wrapT(st[i][0],bw-8);font(fs-1);const sl=wrapT(st[i][1],bw-8),bh=Math.max(th,62,ln.length*15+sl.length*13+20);ctx.fillStyle=c;ctx.globalAlpha=.9;ctx.fillRect(x,yc-bh/2,bw,bh);ctx.globalAlpha=1;
+   font(fs,600);ln.forEach((s,k)=>text(s,x+bw/2,yc-bh/2+16+k*15,'#13221d','center'));
+   font(fs-1);sl.forEach((s,k)=>text(s,x+bw/2,yc-bh/2+18+ln.length*15+k*13,'#13221d','center'));
+   font(12,600);text(fmt(f[i]*100,0)+' %',x+bw/2,yc+bh/2+16,C.lime,'center')}
+  font(11);text('효율은 대략적인 값이다. 공급한 에너지를 100 %로 나타냈다.',16,H-6,C.txt)},
+ read(){if(this.ch){const P=1000,Ein=P*this.t,n=this.f.length,last=Ein*this.f[n-1],st=this.ch.st;return[['공급한 '+st[0][0]+' ('+st[0][1]+')',kJ(Ein)],['최종 '+st[n-1][0]+' ('+st[n-1][1]+')',kJ(last)],['열에너지로 바뀐 양',kJ(Ein-last)],['전체 (공급 → 최종 + 열)',kJ(Ein)+' → '+kJ(last+(Ein-last))],['에너지 효율',fmt(this.f[n-1]*100,0)+' %'],['경과 시간 (1초에 1 kJ 공급)',fmt(this.t,1)+' s']]}
+  const K=this.K(),U=this.U(),Q=this.s[2],sp=this.x==='spring';
+  return[['운동 에너지',fmt(K,2)+' J'],[sp?'탄성 퍼텐셜 에너지':'중력 퍼텐셜 에너지',fmt(U,2)+' J'],['열에너지',fmt(Q,2)+' J'],['전체 에너지 (처음 → 지금)',fmt(this.E0,2)+' → '+fmt(K+U+Q,2)+' J'],['속력',fmt(this.X.vt(this.s),2)+' m/s'],['역학적 에너지 보존으로 구한 속력',fmt(Math.sqrt(Math.max(0,2*(this.E0-U)/this.m)),2)+' m/s'],[sp?'평형 위치에서 떨어진 거리':'기준면에서의 높이',fmt(this.X.hgt(this.s),2)+' m']]}
+};
+
+/* ---------- 4. 특수 상대성 이론 ---------- */
+const R={
+ reset(){this.v=V('r_v');this.gm=1/Math.sqrt(1-this.v*this.v);this.t=0},
+ frame(dt){this.t+=dt},
+ drawTrip(){const v=this.v,k=this.gm,tA=10/v,tauA=tA/k,ph=this.t%7.5,tau=Math.min(ph/6,1)*tauA,half=H/2,m=34,s=(W-2*m-10)/10;
+  const ship=(x,y,len)=>{ctx.beginPath();ctx.moveTo(x+len/2,y);ctx.lineTo(x-len/2,y-8);ctx.lineTo(x-len/2,y+8);ctx.closePath();ctx.fillStyle=C.coral;ctx.fill()};
+  const body=(x,y,r,sq,c,lab)=>{ctx.beginPath();ctx.ellipse(x,y,Math.max(1.5,r*sq),r,0,0,2*PI);ctx.fillStyle=c;ctx.fill();font(12);text(lab,x,y+r+16,C.txt,'center')};
+  const ruler=(x0,sp,y)=>{line([[x0,y],[x0+10*sp,y]],C.dim,1.5);for(let j=0;j<=10;j++){line([[x0+j*sp,y-4],[x0+j*sp,y+4]],C.dim,1.5)}font(11);text('1칸 = 1광년',x0+10*sp,y+16,C.txt,'right')};
+  const head=(y,a,b)=>{font(13,600);text(a,16,y+20,C.lime);font(12);text(b,16,y+38,C.txt)};
+  const clocks=(y,rows)=>{font(13,600);rows.forEach(([l,val,c],i)=>{text(l,16,y+62+i*19,c);text(val,190,y+62+i*19,'#fff')})};
+  // 위: 지구의 관찰자
+  const oy=half*.72;head(0,'지구의 관찰자가 본 우주 여행 ('+fmt(v,2)+'c)','움직이는 우주선의 시계는 느리게 가고, 우주선의 길이는 줄어든다');
+  body(m,oy,14,1,C.mint,'지구');body(m+10*s,oy,10,1,C.amber,'별');ship(m+v*k*tau*s,oy,30/k);ruler(m,s,oy+34);
+  clocks(0,[['지구의 시계',fmt(k*tau,2)+' 년',C.mint],['우주선의 시계',fmt(tau,2)+' 년',C.coral],['별까지 거리','10.00 광년',C.txt]]);
+  line([[0,half],[W,half]],C.dim,1);
+  // 아래: 우주선의 관찰자
+  const sy=half+half*.72,ex=m-v*tau*s,stx=m+(10/k-v*tau)*s;head(half,'우주선의 관찰자가 본 우주 여행','지구와 별이 움직이므로 지구의 시계가 느리게 가고, 별까지의 거리가 줄어든다');
+  ctx.save();ctx.beginPath();ctx.rect(0,half,W,half);ctx.clip();
+  body(ex,sy,14,1/k,C.mint,'지구');body(stx,sy,10,1/k,C.amber,'별');ship(m,sy,30);ruler(ex,s/k,sy+34);ctx.restore();
+  if(ex<6){font(12);text('← 지구',8,sy-22,C.mint)}
+  clocks(half,[['지구의 시계',fmt(tau/k,2)+' 년',C.mint],['우주선의 시계',fmt(tau,2)+' 년',C.coral],['별까지 거리',fmt(10/k,2)+' 광년',C.txt]]);
+  if(ph>=6){font(12,600);text('도착! 두 화면 모두 우주선의 시계는 '+fmt(tauA,2)+'년',W-16,half-10,C.lime,'right');font(11);text('두 관찰자는 ‘동시’의 기준이 달라, 도착할 때의 지구 시계 값도 다르게 잰다',W-16,H-8,C.txt,'right')}},
+ draw(){if(V('r_m')==='trip')return this.drawTrip();const half=H/2,ph=Math.min(110,half*0.52),cpx=ph/0.8,T0=1.6,L0=Math.min(W*0.34,240),Lg=L0/this.gm,tri=(t,T)=>{const u=(t%T)/T;return u<.5?u*2:2-u*2};
+  const ship=(cx,top,len,c)=>{const y1=top,y2=top+ph+24;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.strokeRect(cx-len/2,y1,len,y2-y1);line([[cx-18,y1+10],[cx+18,y1+10]],C.lime,3);line([[cx-18,y2-10],[cx+18,y2-10]],C.lime,3);return[y1+10,y2-10]};
+  font(13,600);text('우주선 안의 관찰자가 본 광자 시계',16,22,C.lime);font(12);text('자신의 시계와 우주선 길이는 그대로이다',16,40,C.txt);
+  const top1=(half-ph-24)/2+14,[a1,b1]=ship(W/2,top1,L0,C.dim),u1=tri(this.t,T0),y1=b1-(b1-a1)*u1;
+  line([[W/2,b1],[W/2,a1]],'rgba(255,255,255,.18)',2,[4,5]);dot(W/2,y1,6,C.coral);
+  font(12);text('왕복 '+Math.floor(this.t/T0)+'회',16,half-14,C.txt);text('고유 길이 L₀',W/2,top1-6,C.txt,'center');
+  line([[0,half],[W,half]],C.dim,1);
+  font(13,600);text('밖(지면)의 관찰자가 본 광자 시계 (우주선 속력 '+fmt(this.v,2)+'c)',16,half+22,C.lime);font(12);text('우주선의 시계는 느리게 가고(시간 팽창), 우주선 길이는 줄어든다(길이 수축)',16,half+40,C.txt);
+  const T=T0*this.gm,vpx=this.v*cpx,span=W+Lg,X=vpx*this.t,lap=Math.floor((X+Lg/2)/span);
+  const cx=X-lap*span,top2=half+(half-ph-24)/2+14,[a2,b2]=ship(cx,top2,Lg,C.coral),u2=tri(this.t,T),y2=b2-(b2-a2)*u2;
+  const t0=Math.max(0,(lap*span-Lg/2)/vpx),dk=T/32,tr=[];for(let k=Math.ceil(t0/dk);k*dk<this.t;k++){const tt=k*dk;tr.push([vpx*tt-lap*span,b2-(b2-a2)*tri(tt,T)])}tr.push([cx,y2]);
+  line(tr,'rgba(255,255,255,.55)',2);dot(cx,y2,6,C.coral);
+  font(12);text('왕복 '+Math.floor(this.t/T)+'회',16,H-14,C.txt);text('L = L₀√(1 − v²/c²)',cx,top2-6,C.txt,'center')},
+ read(){const k=this.gm,v=this.v;return[['√(1 − v²/c²)',fmt(1/k,3)],['광자 시계 1회 왕복 (안 → 밖)','10.0 → '+fmt(10*k,1)+' ns'],['우주선 길이 (안 → 밖)','100 → '+fmt(100/k,1)+' m'],['지구에서 본 별까지 거리','10.0 광년'],['우주선에서 본 별까지 거리',fmt(10/k,2)+' 광년'],['지구 시계로 잰 여행 시간',fmt(10/v,2)+' 년'],['우주선 시계로 잰 여행 시간',fmt(10/v/k,2)+' 년']]}
+};
+
+/* ---------- 5. 전자기 유도 ---------- */
+const EM={
+ a:0.02,zc:0.08,A:0.06,
+ reset(){this.B=V('m_b');this.N=V('m_n');this.fq=V('m_f');this.s=V('m_p')==='N'?1:-1;this.mv=V('m_m')==='move';this.ph=this.ph||0;this.t=0;this.hist=[];this.Phi0=this.B*PI*this.a**2;
+  let mx=0;for(let i=0;i<720;i++)mx=Math.max(mx,Math.abs(this.emfAt(2*PI*i/720)));this.emax=mx||1;this.upd()},
+ hard(){this.ph=0},
+ z(p){return this.zc+this.A*Math.cos(p)},
+ phi(z){return this.s*this.Phi0/(1+(z/this.a)**2)**1.5},
+ dphi(z){return -3*this.s*this.Phi0*z/(this.a**2*(1+(z/this.a)**2)**2.5)},
+ emfAt(p){return this.N*this.dphi(this.z(p))*this.A*2*PI*this.fq*Math.sin(p)},
+ upd(){const p=this.ph,z=this.z(p),v=this.mv?-this.A*2*PI*this.fq*Math.sin(p):0;this.cz=z;this.cv=v;this.cphi=this.phi(z);this.ce=-this.N*this.dphi(z)*v},
+ frame(dt){if(this.mv)this.ph=(this.ph+2*PI*this.fq*dt)%(2*PI);this.t+=dt;this.upd();const L=this.hist[this.hist.length-1];if(!L||this.t-L[0]>=0.02){this.hist.push([this.t,this.cphi,this.ce]);if(this.hist.length>300)this.hist.shift()}},
+ draw(){const top=Math.round(H*.56),a=this.a,sc=Math.max(300,Math.min((W-40)/0.26,(top-140)/(2*a))),R=a*sc,Lc=0.04*sc,xl=20+Math.max(0,(W-40-0.26*sc)/2),X0=xl+Lc,cy=48+R,
+  v=this.cv,mv=Math.abs(v)>1e-6,rN=(this.s>0)===(v<0),r=Math.max(-1,Math.min(1,this.ce/this.emax)),mag=Math.abs(r),on=mv&&mag>0.03,nl=7,rx=Math.max(4,R*.3),lx=i=>xl+Lc*(i+.5)/nl;
+  font(13,600);text('자석이 움직일 때만 코일에 전류가 흐른다',16,20,C.lime);
+  for(let i=0;i<nl;i++){ctx.beginPath();ctx.ellipse(lx(i),cy,rx,R,0,PI/2,3*PI/2);ctx.strokeStyle='rgba(242,193,78,.35)';ctx.lineWidth=3;ctx.stroke()}
+  if(on){const d=rN?1:-1,x1=d>0?xl-4:X0+4;arrow(x1,cy,x1+d*(Lc+8+22*mag),cy,C.elec);font(11);text('유도 전류의 자기장',(xl+X0)/2,cy-R-8,C.elec,'center')}
+  for(let i=0;i<nl;i++){ctx.beginPath();ctx.ellipse(lx(i),cy,rx,R,0,-PI/2,PI/2);ctx.strokeStyle=C.amber;ctx.lineWidth=3;ctx.stroke();
+   if(on&&i%2===0){const d=rN?1:-1,L=5+7*mag,px=lx(i)+rx*.8,py=cy-R*.6;arrow(px,py-d*L,px,py+d*L,C.coral)}}
+  if(on){font(15,700);text(rN?'N':'S',X0+rx+6,cy-R*.7,rN?C.coral:C.elec);text(rN?'S':'N',xl-rx-6,cy-R*.7,rN?C.elec:C.coral,'right')}
+  const z=this.cz,mL=0.05*sc,mH=Math.max(14,Math.min(R*1.1,0.024*sc)),mx=X0+z*sc,lN=this.s>0;
+  ctx.fillStyle=lN?C.coral:C.elec;ctx.fillRect(mx,cy-mH/2,mL/2,mH);ctx.fillStyle=lN?C.elec:C.coral;ctx.fillRect(mx+mL/2,cy-mH/2,mL/2,mH);
+  font(13,700);text(lN?'N':'S',mx+mL/4,cy+5,'#13221d','center');text(lN?'S':'N',mx+mL*.75,cy+5,'#13221d','center');
+  if(on){const d=v<0?1:-1,fl=12+22*mag,fx=mx+mL/2,fy=cy-mH/2-12;arrow(fx,fy,fx+d*fl,fy,C.lime);font(11);text(v<0?'밀어내는 힘':'끌어당기는 힘',fx,fy-8,C.lime,'center')}
+  if(mv){const vy=cy+mH/2+14,fx=mx+mL/2;arrow(fx,vy,fx+v/(this.A*2*PI*this.fq)*40,vy,C.mint);font(11);text('속도',fx,vy+16,C.mint,'center')}
+  const gx=(xl+X0)/2,gy=cy+R+50,gr=30,w1=lx(0),w2=lx(nl-1);
+  line([[w1,cy+R],[w1,gy],[gx-gr,gy]],'rgba(242,193,78,.7)',2);line([[w2,cy+R],[w2,gy],[gx+gr,gy]],'rgba(242,193,78,.7)',2);
+  ctx.beginPath();ctx.arc(gx,gy,gr,PI,2*PI);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.strokeStyle=C.lime;ctx.lineWidth=1.5;ctx.stroke();
+  for(let k=-4;k<=4;k++){const an=-PI/2+k*0.24;line([[gx+Math.cos(an)*(gr-6),gy+Math.sin(an)*(gr-6)],[gx+Math.cos(an)*gr,gy+Math.sin(an)*gr]],C.dim,1.5)}
+  const na=-PI/2-r*0.96;line([[gx,gy],[gx+Math.cos(na)*(gr-4),gy+Math.sin(na)*(gr-4)]],C.coral,2.5);dot(gx,gy,3,C.lime);font(11);text('검류계',gx,gy+16,C.txt,'center');
+  const nr=W<600,gl=46,gR=W-16,gt=top+26,gb=H-(nr?26:10),gm=(gt+gb)/2,gh=(gb-gt)/2-2,span=4,tm=Math.max(span,this.t),GX=t=>gl+(t-tm+span)/span*(gR-gl),pm=this.Phi0*0.36,hs=this.hist.filter(p=>p[0]>=tm-span);
+  line([[0,top],[W,top]],C.dim,1);font(12);text('시간에 따른 자기 선속과 유도 기전력 (최근 4초)',gl,top+16,C.lime);
+  line([[gl,gt],[gl,gb]],C.dim,1);line([[gl,gm],[gR,gm]],C.dim,1);text('0',gl-6,gm+4,C.txt,'right');
+  if(hs.length>1){line(hs.map(p=>[GX(p[0]),gm-p[1]/pm*gh]),C.mint,2);line(hs.map(p=>[GX(p[0]),gm-p[2]/this.emax*gh]),C.coral,2)}
+  const lgx=nr?gl:gR-236,lgy=nr?H-8:top+16;line([[lgx,lgy-4],[lgx+18,lgy-4]],C.mint,2);text('자기 선속 Φ',lgx+22,lgy);line([[lgx+112,lgy-4],[lgx+130,lgy-4]],C.coral,2);text('유도 기전력 V',lgx+134,lgy)},
+ read(){const v=this.cv,mv=Math.abs(v)>1e-6,rN=(this.s>0)===(v<0);
+  return[['자석과 코일 사이 거리 z',fmt(this.cz*100,1)+' cm'],['자석의 속력',fmt(Math.abs(v)*100,1)+' cm/s'+(mv?(v<0?' (다가옴)':' (멀어짐)'):'')],['코일을 지나는 자기 선속 Φ',fmt(this.cphi*1000,3)+' mWb'],['유도 기전력 V',fmt(this.ce*1000,1)+' mV'],['최대 유도 기전력 (왕복할 때)',fmt(this.emax*1000,1)+' mV'],['자석 쪽 코일 면의 자극',mv?(rN?'N극':'S극'):'없음 (전류가 흐르지 않음)'],['자석이 받는 자기력',mv?(v<0?'밀어냄':'끌어당김'):'없음']]}
+};
+
+/* ---------- 6. 파동의 간섭 ---------- */
+const Wv={
+ reset(){this.t=0},frame(dt){this.t+=dt},
+ geo(){const lam=V('w_l'),d=V('w_d');return{lam,d,ph:V('w_p')*PI/180,k:2*PI/lam,om:2*PI*0.8,x1:15-d/2,x2:15+d/2}},
+ at(G,x,y){const r1=Math.sqrt((x-G.x1)**2+(y-this.y0)**2),r2=Math.sqrt((x-G.x2)**2+(y-this.y0)**2);return{r1,r2,A1:1/Math.sqrt(r1+1),A2:1/Math.sqrt(r2+1)}},
+ draw(){const Hf=Math.round(H*.56),gw=Math.max(60,Math.round(W/6)),gh=Math.max(28,Math.round(Hf/6)),G=this.geo(),inten=V('w_v')==='int',cw=30/gw,fh=gh*cw;
+  this.fh=fh;this.y0=Math.min(1.5,fh*.12);this.yL=Math.min(this.y0+V('w_y'),fh-.3);
+  if(!this.off||this.off.width!==gw||this.off.height!==gh){this.off=document.createElement('canvas');this.off.width=gw;this.off.height=gh;this.oc=this.off.getContext('2d');this.img=this.oc.createImageData(gw,gh)}
+  const px=this.img.data,t=this.t;
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const{r1,r2,A1,A2}=this.at(G,(i+.5)*cw,(j+.5)*cw);let u;
+   if(inten)u=(A1*A1+A2*A2+2*A1*A2*Math.cos(G.k*(r1-r2)-G.ph))/((A1+A2)**2);
+   else u=Math.max(0,Math.min(1,((A1*Math.sin(G.k*r1-G.om*t)+A2*Math.sin(G.k*r2-G.om*t+G.ph))*1.6+1)/2));
+   const o=(j*gw+i)*4;px[o]=20+u*170;px[o+1]=36+u*190;px[o+2]=56+u*190;px[o+3]=255}
+  this.oc.putImageData(this.img,0,0);ctx.imageSmoothingEnabled=true;ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,Hf,[14,14,0,0]):ctx.rect(0,0,W,Hf);ctx.clip();ctx.drawImage(this.off,0,0,W,Hf);ctx.restore();
+  const sx=W/30,sy=Hf/fh,xP=15+V('w_x');
+  dot(G.x1*sx,this.y0*sy,6,C.coral);dot(G.x2*sx,this.y0*sy,6,C.coral);font(12,600);text('S₁',G.x1*sx,this.y0*sy+22,'#fff','center');text('S₂',G.x2*sx,this.y0*sy+22,'#fff','center');
+  line([[0,this.yL*sy],[W,this.yL*sy]],'rgba(255,255,255,.7)',1.5,[6,5]);dot(xP*sx,this.yL*sy,6,'#fff');text('P',xP*sx+10,this.yL*sy-8,'#fff');
+  const bx=W-16-sx*5;line([[bx,16],[bx+sx*5,16]],'#fff',2);text('5 cm',bx+sx*2.5,32,'#fff','center');
+  // 그래프 1: 점선 위 각 지점의 합성파
+  const g1t=Hf+22,g1b=Hf+(H-Hf)/2-4,g1m=(g1t+g1b)/2,g1h=(g1b-g1t)/2,env=[],cur=[];let nm=0;
+  for(let p=0;p<=W;p+=2){const x=p/sx,q=this.at(G,x,this.yL),A=Math.sqrt(q.A1**2+q.A2**2+2*q.A1*q.A2*Math.cos(G.k*(q.r2-q.r1)+G.ph)),y=q.A1*Math.sin(G.k*q.r1-G.om*t)+q.A2*Math.sin(G.k*q.r2-G.om*t+G.ph);nm=Math.max(nm,q.A1+q.A2);env.push([p,A]);cur.push([p,y])}
+  font(12);text('P를 지나는 점선 위 각 지점에서 합성파의 변위 (색칠: 진폭)',8,Hf+15,C.lime);
+  ctx.beginPath();env.forEach(([p,A],i)=>i?ctx.lineTo(p,g1m-A/nm*g1h):ctx.moveTo(p,g1m-A/nm*g1h));for(let i=env.length-1;i>=0;i--)ctx.lineTo(env[i][0],g1m+env[i][1]/nm*g1h);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();
+  line([[0,g1m],[W,g1m]],C.dim,1);line(cur.map(([p,y])=>[p,g1m-y/nm*g1h]),C.lime,2);line([[xP*sx,g1t],[xP*sx,g1b]],C.coral,1.5,[4,4]);
+  // 그래프 2: 점 P에서 시간에 따른 변위
+  const nar=W<560,g2t=g1b+(nar?42:22),g2b=H-6,g2m=(g2t+g2b)/2,g2h=(g2b-g2t)/2,q=this.at(G,xP,this.yL),n2=q.A1+q.A2,span=2.5,y1=[],y2=[],ys=[];
+  for(let p=0;p<=W;p+=2){const tau=t-span+p/W*span,a=q.A1*Math.sin(G.k*q.r1-G.om*tau),b=q.A2*Math.sin(G.k*q.r2-G.om*tau+G.ph);y1.push([p,g2m-a/n2*g2h]);y2.push([p,g2m-b/n2*g2h]);ys.push([p,g2m-(a+b)/n2*g2h])}
+  text('점 P에서 시간에 따른 변위',8,g1b+15,C.lime);line([[0,g2m],[W,g2m]],C.dim,1);
+  line(y1,C.mint,1.5);line(y2,C.coral,1.5,[5,4]);line(ys,C.lime,2.5);
+  const lx=nar?8:W-250,ly=nar?g1b+31:g1b+15;line([[lx,ly-4],[lx+18,ly-4]],C.mint,2);text('S₁의 파동',lx+22,ly);line([[lx+86,ly-4],[lx+104,ly-4]],C.coral,2,[5,4]);text('S₂의 파동',lx+108,ly);line([[lx+172,ly-4],[lx+190,ly-4]],C.lime,2.5);text('합성파',lx+194,ly)},
+ read(){const G=this.geo(),f=V('w_p')/360;let a=0,b=0;for(let m=-60;m<=60;m++){if(Math.abs((m+f)*G.lam)<G.d)a++;if(Math.abs((m+f+.5)*G.lam)<G.d)b++}
+  if(this.y0===undefined){this.y0=1.5;this.fh=9}this.yL=Math.min(this.y0+V('w_y'),this.fh-.3);
+  const q=this.at(G,15+V('w_x'),this.yL),dr=Math.abs(q.r1-q.r2),A=Math.sqrt(q.A1**2+q.A2**2+2*q.A1*q.A2*Math.cos(G.k*(q.r2-q.r1)+G.ph))/(q.A1+q.A2);
+  return[['파장 λ',fmt(G.lam,1)+' cm'],['파원 사이 거리 d',fmt(G.d,1)+' cm'],['보강 간섭 선의 수',a+' 개'],['상쇄 간섭 선(마디선)의 수',b+' 개'],['P에서의 경로차',fmt(dr,2)+' cm = '+fmt(dr/G.lam,2)+'λ'],['P에서 일어나는 간섭',A>0.97?'보강 간섭':A<0.15?'상쇄 간섭':'보강과 상쇄의 중간']]}
+};
+
+const SIMS=[
+ {id:'projectile',name:'포물선 운동',o:P,ctl:[
+  {id:'p_v',l:'처음 속력 v₀',min:5,max:40,s:1,v:20,u:'m/s',d:0},{id:'p_a',l:'던지는 각도 θ',min:10,max:80,s:1,v:45,u:'°',d:0}],
+  unit:'힘과 에너지 › 평면에서의 운동',h:'포물선 운동',
+  concept:[
+   ['평면에서의 운동과 운동의 분해',['물체가 평면에서 운동할 때 위치, 속도, 가속도는 크기와 방향을 함께 가지는 벡터량이다. 평면 운동은 서로 수직인 두 방향(x축, y축)의 직선 운동으로 나누어 분석할 수 있으며, 두 방향의 운동은 서로 영향을 주지 않는다.']],
+   ['비스듬히 던진 물체의 운동',['지면과 θ의 각을 이루며 처음 속력 v₀으로 던진 물체에는, 공기 저항을 무시하면 연직 아래 방향의 중력만 작용한다. 따라서 수평 방향으로는 힘이 작용하지 않아 속도 v₀cosθ로 등속도 운동을 하고, 연직 방향으로는 가속도 g로 등가속도 운동을 한다. 두 운동이 합쳐진 물체의 경로는 포물선이 되므로, 이러한 운동을 포물선 운동이라고 한다.','물체가 올라가는 동안 연직 방향 속도는 일정하게 줄어들다가 최고점에서 0이 되고, 이후 아래 방향으로 일정하게 커진다. 최고점에서는 수평 방향 속도 v₀cosθ만 남는다. 물체가 최고점까지 올라가는 데 걸리는 시간과 최고점에서 처음 높이로 내려오는 데 걸리는 시간은 같다.']],
+   ['던지는 각도와 수평 도달 거리',['처음 속력이 같을 때 수평 도달 거리는 sin2θ에 비례하므로 θ = 45°에서 가장 크다. 합이 90°인 두 각(예: 30°와 60°)으로 던지면 sin2θ의 값이 같아 수평 도달 거리가 같지만, 각이 큰 쪽이 더 높이 올라가고 비행 시간도 길다.']]],
+  eqs:[['수평 방향','vₓ = v₀cosθ,  x = v₀cosθ · t'],['연직 방향','v_y = v₀sinθ − gt,  y = v₀sinθ · t − ½gt²'],['최고점 높이','H = v₀²sin²θ / 2g'],['비행 시간','T = 2v₀sinθ / g'],['수평 도달 거리','R = v₀²sin2θ / g']]},
+ {id:'collision',name:'운동량과 충격량',o:Cn,ctl:[
+  {id:'c_m1',l:'A의 질량',min:0.5,max:5,s:0.1,v:1,u:'kg',d:1},{id:'c_m2',l:'B의 질량',min:0.5,max:5,s:0.1,v:2,u:'kg',d:1},
+  {id:'c_v1',l:'A의 처음 속도',min:0,max:3,s:0.1,v:2,u:'m/s',d:1},{id:'c_v2',l:'B의 처음 속도',min:-3,max:3,s:0.1,v:0,u:'m/s',d:1},
+  {id:'c_k',l:'범퍼의 단단한 정도',min:200,max:20000,s:100,v:2000,u:'N/m',d:0},{id:'c_d',l:'충돌할 때 에너지 손실 정도',min:0,max:20,s:0.5,v:0,u:'',d:1},
+  {id:'c_s',l:'재생 속도',opts:[['1','실제 속도'],['0.25','1/4 느리게'],['0.05','1/20 느리게']],v:'0.25'}],
+  unit:'힘과 에너지 › 운동량과 충격량',h:'운동량 보존과 충격량',
+  concept:[
+   ['운동량',['운동량은 물체의 질량과 속도의 곱으로, 운동하는 물체의 운동 효과를 나타내는 물리량이다. 운동량은 속도와 같은 방향을 가지는 벡터량이며, 단위는 kg·m/s이다.']],
+   ['충격량',['충격량은 물체가 받은 힘과 힘이 작용한 시간의 곱이다. 충격량은 힘과 같은 방향을 가지며, 단위는 N·s이다. 충돌할 때처럼 힘의 크기가 시간에 따라 변하면 힘-시간 그래프 아래의 넓이가 충격량이 된다. 뉴턴 운동 제2법칙에 따라 물체가 받은 충격량은 물체의 운동량 변화량과 같다.','같은 운동량 변화가 일어날 때 충돌 시간이 길어지면 물체가 받는 평균 힘의 크기는 작아진다. 자동차의 에어백과 범퍼, 야구 글러브, 높이뛰기 매트는 충돌 시간을 길게 하여 충격을 줄이는 장치이다.']],
+   ['운동량 보존 법칙',['두 물체가 충돌할 때 서로 주고받는 힘은 작용 반작용 관계이므로 크기가 같고 방향이 반대이며, 작용하는 시간도 같다. 따라서 두 물체가 받는 충격량은 크기가 같고 방향이 반대이다. 외부에서 힘이 작용하지 않으면 한 물체가 잃은 운동량만큼 다른 물체가 운동량을 얻으므로, 충돌 전후 두 물체의 운동량의 합은 보존된다.','충돌 과정에서 운동 에너지의 일부가 열이나 소리 등으로 전환되면 운동 에너지의 합은 줄어든다. 이때에도 운동량의 합은 보존된다.']]],
+  eqs:[['운동량','p = mv'],['충격량','I = FΔt = Δp = mv − mv₀'],['힘이 변할 때','I = 힘-시간 그래프 아래의 넓이'],['운동량 보존','m_Av_A + m_Bv_B = m_Av_A′ + m_Bv_B′']]},
+ {id:'energy',name:'에너지 보존',o:E,ctl:[
+  {id:'e_x',l:'예시',opts:[['hydro','수력 발전'],['nuclear','원자력 발전'],['solar','태양광 발전과 LED 전등'],['ev','전기 자동차'],['coaster','롤러코스터'],['pend','진자'],['drop','떨어뜨린 공'],['spring','용수철에 매단 물체']],v:'hydro'},
+  {id:'e_m',l:'물체의 질량 m',min:0.5,max:5,s:0.1,v:1,u:'kg',d:1},
+  {id:'e_b',l:'마찰과 공기 저항',min:0,max:0.5,s:0.01,v:0,u:'',d:2}],
+  unit:'힘과 에너지 › 에너지 보존',h:'에너지의 전환과 보존',
+  concept:[
+   ['여러 가지 형태의 에너지',['에너지는 일을 할 수 있는 능력으로, 단위는 J(줄)이다. 에너지에는 운동 에너지, 중력 퍼텐셜 에너지, 탄성 퍼텐셜 에너지와 같은 역학적 에너지뿐만 아니라 열에너지, 전기 에너지, 빛에너지, 소리 에너지, 화학 에너지, 핵에너지 등 여러 가지 형태가 있다. 음식물과 연료, 배터리에는 화학 에너지가, 원자핵에는 핵에너지가 저장되어 있다.']],
+   ['에너지의 전환과 보존',['에너지는 한 형태에서 다른 형태로 전환될 수 있다. 발전기는 운동 에너지를 전기 에너지로, 전동기는 전기 에너지를 운동 에너지로, 전등은 전기 에너지를 빛에너지로, 태양 전지는 빛에너지를 전기 에너지로 전환한다. 에너지가 전환될 때 새로 생겨나거나 사라지는 에너지는 없으며, 전환 전후 에너지의 총량은 항상 일정하게 보존된다. 이를 에너지 보존 법칙이라고 한다.']],
+   ['에너지 효율',['에너지가 전환될 때 공급한 에너지가 모두 원하는 형태로 바뀌지는 않는다. 일부는 마찰이나 전기 저항 때문에 열에너지로 바뀌어 주변으로 흩어지며, 흩어진 열에너지는 다시 모아 쓰기 어렵다. 공급한 에너지 중 유용하게 쓰인 에너지의 비율을 에너지 효율이라고 한다. LED 전등이 백열전구보다 효율이 높은 것은 같은 전기 에너지로 더 많은 빛에너지를 내고 열에너지를 적게 내기 때문이다.']],
+   ['발전소에서의 에너지 전환',['수력 발전에서는 댐에 모인 물의 중력 퍼텐셜 에너지가 떨어지는 물의 운동 에너지로 바뀌고, 터빈과 연결된 발전기에서 전기 에너지로 전환된다. 화력 발전에서는 연료의 화학 에너지가, 원자력 발전에서는 우라늄의 핵에너지가 열에너지로 바뀌어 물을 끓이고, 수증기가 터빈을 돌려 전기 에너지를 만든다. 핵분열에서는 반응 후 질량이 줄어드는데, 줄어든 질량만큼의 에너지가 E = mc²에 따라 방출된다. 화력 발전과 원자력 발전에서는 수증기를 식히는 과정에서 많은 열에너지가 주변으로 빠져나가 효율이 30~40 % 정도이다.']],
+   ['생활 속의 에너지 전환',['전기 자동차는 배터리의 화학 에너지를 전기 에너지로 바꾸고, 전동기에서 운동 에너지로 전환하여 달린다. 브레이크를 밟으면 운동 에너지가 마찰에 의해 열에너지로 바뀐다. 사람은 음식물의 화학 에너지를 몸속에서 운동 에너지와 열에너지로 전환하고, 식물은 광합성으로 빛에너지를 화학 에너지로 저장한다. 스피커는 전기 에너지를 소리 에너지로, 마이크는 소리 에너지를 전기 에너지로 전환한다.']],
+   ['역학적 에너지 보존',['운동 에너지와 퍼텐셜 에너지의 합을 역학적 에너지라고 한다. 중력이나 탄성력만 일을 할 때 역학적 에너지는 보존된다. 롤러코스터, 진자, 떨어지는 공, 용수철에 매단 물체에서는 퍼텐셜 에너지와 운동 에너지가 서로 전환된다. 마찰이나 공기 저항이 있으면 역학적 에너지의 일부가 열에너지로 전환되어 역학적 에너지는 줄어들지만, 열에너지까지 포함한 전체 에너지는 보존된다.']]],
+  eqs:[['에너지 보존 법칙','전환 전 에너지의 총량 = 전환 후 에너지의 총량'],['에너지 효율','효율(%) = 유용하게 쓰인 에너지 ÷ 공급한 에너지 × 100'],['질량-에너지 동등성','E = mc²'],['운동 에너지','E_k = ½mv²'],['중력 퍼텐셜 에너지','E_p = mgh'],['탄성 퍼텐셜 에너지','E_p = ½kx²'],['마찰이 있을 때 (Q: 열에너지)','E_k + E_p + Q = 일정']]},
+ {id:'relativity',name:'특수 상대성 이론',o:R,ctl:[
+  {id:'r_m',l:'보기',opts:[['trip','우주 여행 (두 관찰자)'],['clock','광자 시계']],v:'trip'},{id:'r_v',l:'우주선의 속력 v',min:0.1,max:0.99,s:0.01,v:0.8,u:'c',d:2}],
+  unit:'힘과 에너지 › 특수 상대성 이론',h:'시간 팽창과 길이 수축',
+  concept:[
+   ['특수 상대성 이론의 두 가정',['아인슈타인은 두 가지 가정을 바탕으로 특수 상대성 이론을 세웠다. 첫째, 상대성 원리에 따르면 서로 등속도로 움직이는 모든 관성 좌표계에서 물리 법칙은 같은 형태로 성립한다. 둘째, 광속 불변 원리에 따르면 진공에서 빛의 속력은 관찰자나 광원의 운동 상태와 관계없이 c로 일정하다.']],
+   ['동시성의 상대성',['한 관성 좌표계에서 동시에 일어난 두 사건이 다른 관성 좌표계에서는 동시에 일어나지 않은 것으로 관측될 수 있다. 이를 동시성의 상대성이라고 한다.']],
+   ['시간 팽창',['우주선 안에 빛이 두 거울 사이를 왕복하는 광자 시계가 있다. 우주선 안의 관찰자에게 빛은 위아래로 왕복하며, 이 관찰자가 측정한 왕복 시간을 고유 시간 Δt₀이라고 한다. 지면의 관찰자에게는 우주선이 움직이는 동안 빛이 비스듬한 경로를 따라 더 먼 거리를 이동한다. 빛의 속력은 두 관찰자에게 같으므로, 지면의 관찰자가 측정한 왕복 시간 Δt는 고유 시간보다 길다. 이처럼 상대적으로 움직이는 관찰자가 측정한 시간이 고유 시간보다 길어지는 현상을 시간 팽창(시간 지연)이라고 한다.','우주선의 속력이 빛의 속력에 가까워질수록 시간 팽창이 크게 나타난다. 대기 상층에서 만들어진 뮤온은 수명이 매우 짧지만 빛의 속력에 가깝게 움직이므로, 지면의 관찰자가 볼 때 수명이 길어져 지표면까지 도달할 수 있다.']],
+   ['길이 수축',['관찰자에 대해 정지해 있는 물체의 길이를 고유 길이 L₀이라고 한다. 관찰자에 대해 움직이는 물체의 길이는 운동 방향으로 고유 길이보다 짧게 측정되며, 이를 길이 수축이라고 한다. 운동 방향에 수직인 방향의 길이는 변하지 않는다. 뮤온과 함께 움직이는 관찰자가 볼 때는 대기층의 두께가 수축되어, 짧은 수명 동안에도 지표면까지 도달할 수 있다.']],
+   ['밖에서 본 관찰자와 안에서 본 관찰자',['밖(지면)에 있는 관찰자가 볼 때 우주선은 운동하고 있다. 따라서 이 관찰자는 우주선 안의 시계가 자신의 시계보다 느리게 가는 것으로 측정하고(시간 팽창), 우주선의 길이는 운동 방향으로 고유 길이보다 짧아진 것으로 측정한다(길이 수축). 반면 우주선 안의 관찰자에게는 자신의 시계가 평소처럼 가고 우주선의 길이도 고유 길이 그대로이다.','우주선 안의 관찰자 입장에서는 거꾸로 지면이 반대 방향으로 운동한다. 그래서 이 관찰자는 지면의 시계가 느리게 가고, 지면에 있는 두 지점 사이의 거리가 짧아진 것으로 측정한다. 어느 한쪽의 측정만 옳은 것이 아니라, 두 측정은 각각의 관성 좌표계에서 모두 옳다.','예를 들어 지구에서 10광년 떨어진 별을 향해 우주선이 0.8c로 날아간다고 하자. 지구의 관찰자에게는 별까지의 거리가 10광년이고 여행에 12.5년이 걸린다. 하지만 우주선 안의 시계는 시간 팽창 때문에 7.5년만 흐른 것으로 측정된다. 우주선 안의 관찰자에게는 별까지의 거리가 길이 수축되어 6광년이므로, 0.8c로 7.5년 만에 도착한다. 두 관찰자의 설명은 다르지만 우주선의 시계가 7.5년을 가리킨다는 결과는 같다.']],
+   ['질량-에너지 동등성',['특수 상대성 이론에 따르면 질량은 에너지로 전환될 수 있으며, 질량 m에 해당하는 에너지는 E = mc²이다. 핵반응에서 반응 후 줄어든 질량만큼 에너지가 방출되는 것은 질량-에너지 동등성으로 설명된다.']]],
+  eqs:[['광자 시계의 고유 시간','Δt₀ = 2d / c'],['시간 팽창','Δt = Δt₀ / √(1 − v²/c²)'],['길이 수축','L = L₀√(1 − v²/c²)'],['질량-에너지 동등성','E = mc²']]},
+ {id:'induction',name:'전자기 유도',o:EM,ctl:[
+  {id:'m_m',l:'자석의 움직임',opts:[['move','코일 쪽으로 왕복'],['stop','멈춤']],v:'move'},
+  {id:'m_p',l:'코일을 향한 자석의 극',opts:[['N','N극'],['S','S극']],v:'N'},
+  {id:'m_f',l:'왕복 빠르기 (진동수)',min:0.1,max:1.5,s:0.05,v:0.5,u:'Hz',d:2},
+  {id:'m_n',l:'코일을 감은 수 N',min:10,max:500,s:10,v:100,u:'회',d:0},
+  {id:'m_b',l:'자석의 세기 B₀',min:0.05,max:0.5,s:0.05,v:0.3,u:'T',d:2}],
+  unit:'전기와 자기 › 전자기 유도',h:'전자기 유도와 렌츠 법칙',
+  concept:[
+   ['자기 선속',['자기장에 수직인 면을 지나는 자기장의 양을 자기 선속 Φ라고 한다. 자기장의 세기가 B이고 자기장에 수직인 면의 넓이가 S이면 Φ = BS이며, 단위는 Wb(웨버)이다. 자석이 코일에 가까워질수록 코일을 지나는 자기장이 세지므로 자기 선속이 커진다.']],
+   ['전자기 유도',['코일을 지나는 자기 선속이 변하면 코일 양 끝에 유도 기전력이 생기고, 회로가 연결되어 있으면 전류가 흐른다. 이 현상을 전자기 유도라고 하며, 이때 흐르는 전류를 유도 전류라고 한다. 자석이 코일 바로 앞에 있어도 움직이지 않으면 자기 선속이 변하지 않으므로 전류가 흐르지 않는다.']],
+   ['패러데이 법칙',['유도 기전력의 크기는 코일을 감은 수 N과 자기 선속의 시간적 변화율에 비례한다. 따라서 자석을 빠르게 움직일수록, 센 자석을 쓸수록, 코일을 많이 감을수록 유도 기전력이 커진다.','아래 그래프에서 유도 기전력은 자기 선속 그래프의 기울기에 비례한다. 자석이 가장 가까이 오거나 가장 멀리 가서 잠시 멈추는 순간에는 자기 선속이 최대 또는 최소이지만 기울기가 0이므로 유도 기전력도 0이다.']],
+   ['렌츠 법칙',['유도 전류는 코일을 지나는 자기 선속의 변화를 방해하는 방향으로 흐른다. N극을 코일에 가까이 하면 자기 선속이 커지므로, 코일은 자석 쪽 면이 N극이 되도록 전류를 흘려 자석을 밀어낸다. 반대로 N극을 멀리 하면 자석 쪽 면이 S극이 되어 자석을 끌어당긴다.','자석을 움직이려면 이 자기력을 이기며 일을 해야 하고, 그 일이 전기 에너지로 전환된다. 즉 렌츠 법칙은 에너지 보존 법칙과 맞닿아 있다.']],
+   ['전자기 유도의 이용',['발전기는 자석과 코일을 서로 회전시켜 전기 에너지를 만든다. 교통카드와 무선 충전기, 전기 기타의 픽업, 인덕션 레인지, 금속 탐지기도 변하는 자기장이 만드는 유도 전류를 이용한다.']]],
+  eqs:[['자기 선속','Φ = BS  (단위: Wb)'],['패러데이 법칙','V = −N · ΔΦ/Δt'],['렌츠 법칙','유도 전류는 자기 선속의 변화를 방해하는 방향으로 흐른다']]},
+ {id:'wave',name:'파동의 간섭',o:Wv,ctl:[
+  {id:'w_l',l:'파장 λ',min:1,max:4,s:0.1,v:2,u:'cm',d:1},{id:'w_d',l:'파원 사이 거리 d',min:2,max:12,s:0.5,v:6,u:'cm',d:1},
+  {id:'w_p',l:'두 파원의 위상 차',opts:[['0','0° (같은 위상)'],['180','180° (반대 위상)']],v:'0'},{id:'w_x',l:'P의 x 위치 (가운데에서)',min:-12,max:12,s:0.5,v:0,u:'cm',d:1},{id:'w_y',l:'P의 y 위치 (파원에서)',min:1,max:9,s:0.5,v:6,u:'cm',d:1},{id:'w_v',l:'보여 주기',opts:[['inst','수면의 모습'],['int','간섭무늬 (진폭의 세기)']],v:'inst'}],
+  unit:'빛과 물질 › 파동의 간섭',h:'파동의 중첩과 간섭',
+  concept:[
+   ['파동의 요소',['파동에서 이웃한 마루와 마루(또는 골과 골) 사이의 거리를 파장 λ, 매질의 한 점이 한 번 진동하는 데 걸리는 시간을 주기 T, 1초 동안 진동하는 횟수를 진동수 f라고 한다. 파동은 한 주기 동안 한 파장만큼 진행하므로 파동의 속력은 v = fλ이다.']],
+   ['중첩 원리와 간섭',['두 파동이 만나면 그 지점의 변위는 각 파동의 변위를 더한 것과 같다. 이를 중첩 원리라고 한다. 두 파동은 만났다가 지나간 뒤에도 각자의 모양과 진행 방향을 그대로 유지한다.','마루와 마루, 골과 골처럼 같은 위상으로 만나면 진폭이 커지는 보강 간섭이 일어나고, 마루와 골처럼 반대 위상으로 만나면 진폭이 작아지는 상쇄 간섭이 일어난다. 같은 위상으로 진동하는 두 파원에서 나온 파동은 두 파원까지의 경로차가 파장의 정수배인 곳에서 보강 간섭을, 반파장의 홀수배인 곳에서 상쇄 간섭을 한다. 물결파 실험에서 상쇄 간섭이 일어나 수면이 거의 진동하지 않는 점들을 이은 선을 마디선이라고 한다.','한 점에서 두 파동의 변위-시간 그래프를 같은 시각끼리 더하면 합성파의 그래프를 얻는다. 보강 간섭이 일어나는 점에서는 두 파동의 변위가 항상 같은 방향이어서 합성파의 진폭이 두 진폭의 합이 되고, 상쇄 간섭이 일어나는 점에서는 두 파동의 변위가 항상 반대 방향이어서 합성파의 진폭이 두 진폭의 차가 된다.']],
+   ['간섭의 이용',['빛도 파동이므로 간섭을 한다. 이중 슬릿을 통과한 빛이 스크린에 밝고 어두운 무늬를 만드는 것은 두 슬릿에서 나온 빛의 경로차에 따라 보강 간섭과 상쇄 간섭이 번갈아 일어나기 때문이다. 소음 제거 이어폰은 외부 소음과 반대 위상의 소리를 내어 상쇄 간섭을 일으키고, 렌즈의 무반사 코팅은 반사된 빛끼리 상쇄 간섭을 하도록 만든 것이다.']]],
+  eqs:[['파동의 속력','v = fλ'],['중첩 원리','y = y₁ + y₂'],['보강 간섭 (같은 위상)','|S₁P − S₂P| = mλ  (m = 0, 1, 2, …)'],['상쇄 간섭 (같은 위상)','|S₁P − S₂P| = (m + ½)λ']]}
+];
+
+$('tabs').innerHTML=SIMS.map(s=>`<button type="button" role="tab" id="t_${s.id}" aria-selected="false">${s.name}</button>`).join('');
+$('ctls').innerHTML=SIMS.map(s=>`<div class="ctl" id="k_${s.id}">${s.ctl.map(c=>c.opts?`<div class="row" id="${c.id}_r"><label for="${c.id}">${c.l}</label><select id="${c.id}">${c.opts.map(o=>`<option value="${o[0]}"${o[0]===c.v?' selected':''}>${o[1]}</option>`).join('')}</select></div>`:`<div class="row" id="${c.id}_r"><label for="${c.id}">${c.l}<output id="${c.id}_o"></output></label><input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.s}" value="${c.v}"></div>`).join('')}</div>`).join('');
+const outs=s=>s.ctl.forEach(c=>{if(!c.opts)$(c.id+'_o').textContent=fmt(+$(c.id).value,c.d)+(c.u?' '+c.u:'')});
+SIMS.forEach(s=>{outs(s);s.ctl.forEach(c=>$(c.id).addEventListener('input',()=>{outs(s);s.o.reset();dirty=true;if(cur===s)showRead()}))});
+
+const logs={},GC=['#8cb8ff','#ff9fc9','#f2c14e','#c9a6ff','#ffffff','#8fd8c0'];
+const vis=c=>{const r=$(c.id+'_r');return !(r&&r.style&&r.style.display==='none')};
+const cval=c=>{const e=$(c.id);if(c.opts){const o=c.opts.find(o=>o[0]===e.value);return o?o[1]:e.value}return fmt(+e.value,c.d)+(c.u?' '+c.u:'')};
+function logTable(){const L=logs[cur.id]||[],ov=cur.o.ghost;$('lg_hint').textContent=L.length?(ov?'번호가 같은 곡선이 화면에 겹쳐 그려진다. ':'')+'최대 30개까지 기록할 수 있다.':(ov?'조건을 바꾸어 가며 ‘이 결과 기록’을 누르면 표에 한 줄씩 쌓이고, 결과가 번호와 함께 화면에 겹쳐 그려진다.':'조건을 바꾸어 가며 ‘이 결과 기록’을 누르면 표에 한 줄씩 쌓인다.');
+ if(!L.length){$('lg_t').innerHTML='';return null}
+ const cols=[];L.forEach(r=>[...r.ctl,...r.rd].forEach(([l])=>{if(!cols.includes(l))cols.push(l)}));
+ const rows=L.map(r=>{const m=new Map([...r.ctl,...r.rd]);return[String(r.n),...cols.map(c=>m.get(c)??'')]});
+ $('lg_t').innerHTML='<thead><tr><th>번호</th>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+L.map((r,i)=>`<tr><td>${ov?`<span class="sw" style="background:${GC[(r.n-1)%GC.length]}"></span>`:''}${r.n}</td>`+rows[i].slice(1).map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ return[['번호',...cols],...rows]}
+function logAdd(){const L=logs[cur.id]||(logs[cur.id]=[]);if(L.length>=30)return;const o=cur.o;
+ L.push({n:(L.length?L[L.length-1].n:0)+1,ctl:cur.ctl.filter(c=>c.id!=='c_s'&&c.id!=='w_v'&&vis(c)).map(c=>[c.l,cval(c)]),rd:(o.recRead?o.recRead():o.read()),ghost:o.ghost?o.ghost():null});logTable();dirty=true}
+const flash=(id,t)=>{const b=$(id),o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1500)};
+$('lg_add').addEventListener('click',logAdd);
+$('lg_clr').addEventListener('click',()=>{logs[cur.id]=[];logTable();dirty=true});
+$('lg_copy').addEventListener('click',()=>{const T=logTable();if(!T)return;const tsv=T.map(r=>r.join('\t')).join('\n');const alt=()=>{const ta=document.createElement('textarea');ta.value=tsv;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();flash('lg_copy',ok?'복사했다':'복사하지 못했다')};(navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>flash('lg_copy','복사했다'),alt)});
+$('lg_csv').addEventListener('click',async()=>{const T=logTable();if(!T)return;const csv='\ufeff'+T.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),fn=cur.name+' 측정값.csv';
+ let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+ if(dl){try{await dl.save({filename:fn,data:csv});flash('lg_csv','저장했다')}catch(e){}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+let cur=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,fr=0;
+const showRead=()=>{$('read').innerHTML=cur.o.read().map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('')};
+const setPP=()=>$('pp').textContent=paused?'재생':'일시정지';
+function show(id){const s=SIMS.find(x=>x.id===id)||SIMS[0];cur=s;
+ SIMS.forEach(x=>{$('t_'+x.id).setAttribute('aria-selected',x===s);$('t_'+x.id).tabIndex=x===s?0:-1;$('k_'+x.id).classList.toggle('on',x===s)});
+ $('info').innerHTML=`<span class="unit">${s.unit}</span><h2>${s.h}</h2>
+ <div class="g2"><div class="txt">${s.concept.map(c=>`<h3>${c[0]}</h3>${c[1].map(p=>`<p>${p}</p>`).join('')}`).join('')}</div>
+ <aside><div class="box"><h3>핵심 식</h3>${s.eqs.map(e=>`<div class="eqn"><span>${e[0]}</span><div class="eq">${e[1]}</div></div>`).join('')}</div></aside></div>`;
+ s.o.reset();showRead();logTable();dirty=true}
+SIMS.forEach(s=>$('t_'+s.id).addEventListener('click',()=>{if(location.hash!=='#'+s.id)location.hash=s.id;else show(s.id)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('tabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=SIMS[(SIMS.indexOf(cur)+d+SIMS.length)%SIMS.length];location.hash=n.id;$('t_'+n.id).focus()});
+$('pp').addEventListener('click',()=>{paused=!paused;setPP()});
+$('rs').addEventListener('click',()=>{if(cur.o.hard)cur.o.hard();cur.o.reset();showRead();dirty=true});
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+
+function loop(t){const dt=Math.min(0.05,last?(t-last)/1000:0);last=t;if(!paused||dirty){if(!paused)cur.o.frame(dt);ctx.clearRect(0,0,W,H);cur.o.draw();if(++fr%8===0||dirty)showRead();dirty=false}requestAnimationFrame(loop)}
+if(document.fonts)document.fonts.ready.then(()=>{dirty=true});
+show(location.hash.slice(1));setPP();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
